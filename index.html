@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rozkład Jazdy: Wyszków ⇄ Warszawa</title>
+  <style>
+    :root {
+      --bg-top: #0B132B;
+      --bg-bottom: #0E2A38;
+      --card-bg: rgba(17, 25, 39, 0.78);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --pill-bg: rgba(255, 255, 255, 0.05);
+      --pill-border: rgba(255, 255, 255, 0.14);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent-cyan: #4EE2EC;
+      --accent-purple: #A78BFA;
+      --accent-gradient: linear-gradient(90deg, #4EE2EC 0%, #A78BFA 100%);
+      --info-bg: rgba(78, 226, 236, 0.08);
+      --info-border: rgba(78, 226, 236, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(165deg, var(--bg-top) 0%, #0D1B2A 45%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .title-group h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      display: inline-block;
+    }
+
+    .live-clock {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .next-card-wrapper {
+      padding: 1.5px;
+      border-radius: 18px;
+      background: var(--accent-gradient);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .next-card {
+      background: #0D1526;
+      border-radius: 16.5px;
+      padding: 18px 20px;
+    }
+
+    .next-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .next-time {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .next-countdown {
+      font-size: 0.95rem;
+      color: #CBD5E1;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .next-note {
+      font-size: 0.8rem;
+      color: var(--accent-purple);
+      margin-top: 6px;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-main);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .pill-btn:hover {
+      border-color: rgba(78, 226, 236, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-gradient);
+      border-color: transparent;
+      color: #081021;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(78, 226, 236, 0.25);
+    }
+
+    .info-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      color: #E2E8F0;
+    }
+
+    .info-box strong {
+      color: var(--accent-cyan);
+    }
+
+    .holiday-banner {
+      background: rgba(167, 139, 250, 0.10);
+      border: 1px solid rgba(167, 139, 250, 0.30);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      color: #E2E8F0;
+      text-align: center;
+    }
+
+    .holiday-banner .holiday-title {
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .list-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .toggle-past-btn {
+      background: none;
+      border: none;
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .departures-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .dep-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease;
+    }
+
+    .dep-card.past {
+      opacity: 0.48;
+    }
+
+    .dep-card.is-next {
+      border: 1.5px solid var(--accent-cyan);
+      background: rgba(78, 226, 236, 0.08);
+      box-shadow: 0 0 16px rgba(78, 226, 236, 0.16);
+    }
+
+    .dep-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .dep-time {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+    }
+
+    .dep-card.is-next .dep-time {
+      color: var(--accent-cyan);
+    }
+
+    .dep-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(167, 139, 250, 0.22);
+      color: #DDD6FE;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+    }
+
+    .dep-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dep-card.is-next .dep-sub {
+      color: #CBD5E1;
+      font-weight: 500;
+    }
+
+    .dep-note {
+      font-size: 0.74rem;
+      color: #FCD34D;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .legend-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .legend-card strong {
+      color: var(--text-main);
+    }
+
+    .disclaimer {
+      font-size: 0.75rem;
+      color: #94A3B8;
+      text-align: center;
+      padding: 6px 8px 14px;
+    }
+
+    .wishes-box {
+      background: linear-gradient(135deg, rgba(78, 226, 236, 0.12), rgba(167, 139, 250, 0.14));
+      border: 1px solid rgba(78, 226, 236, 0.3);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 24px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="title-group">
+        <h1><span class="status-dot"></span> Wyszków ⇄ Warszawa</h1>
+        <div class="live-clock" id="liveClock">Ładowanie czasu...</div>
+      </div>
+    </header>
+
+    <div class="next-card-wrapper">
+      <div class="next-card">
+        <div class="next-label" id="nextLabel">NAJBLIŻSZY ODJAZD</div>
+        <div class="next-time" id="nextTime">--:--</div>
+        <div class="next-countdown" id="nextCountdown">Sprawdzanie rozkładu...</div>
+        <div class="next-note" id="nextNote" style="display: none;"></div>
+      </div>
+    </div>
+
+    <div class="selector-group" id="directionGroup">
+      <button class="pill-btn active" data-dir="wysz_waw">Wyszków → Warszawa</button>
+      <button class="pill-btn" data-dir="waw_wysz">Warszawa → Wyszków</button>
+    </div>
+
+    <div class="selector-group" id="dayGroup">
+      <button class="pill-btn active" data-day="weekday">Dni powszednie</button>
+      <button class="pill-btn" data-day="saturday">Sobota</button>
+      <button class="pill-btn" data-day="sunday">Niedziela</button>
+      <button class="pill-btn" data-day="holiday" id="holidayTabBtn">Święta</button>
+    </div>
+
+    <div class="selector-group" id="holidayDateGroup" style="display: none;"></div>
+
+    <div class="holiday-banner" id="holidayBanner" style="display: none;">
+      <div class="holiday-title" id="holidayBannerTitle">ROZKŁAD KURSÓW AUTOBUSÓW NA DNI ŚWIĄTECZNE</div>
+      <div id="holidayBannerSub">Wybierz konkretną datę powyżej, aby sprawdzić kursy świąteczno-noworoczne.</div>
+    </div>
+
+    <div class="selector-group" id="stopGroup"></div>
+
+    <div id="infoBanner" class="info-box" style="display: none;"></div>
+
+    <div class="list-header">
+      <div class="list-title" id="listTitle">Odjazdy</div>
+      <button class="toggle-past-btn" id="togglePastBtn" style="display: none;">Pokaż wcześniejsze</button>
+    </div>
+
+    <div class="departures-grid" id="departuresGrid"></div>
+
+    <div id="wishesBox" class="wishes-box" style="display: none;">
+      🎄 ŻYCZYMY PASAŻEROM I PRZEWOŹNIKOM ZDROWYCH I RODZINNYCH ŚWIĄT ORAZ UDANEGO NOWEGO ROKU 🎄
+    </div>
+
+    <div class="legend-card">
+      <div><strong>Legenda oznaczeń:</strong></div>
+      <div><strong>O</strong> – kurs realizowany do Obrytego</div>
+      <div><strong>P</strong> – kurs pospieszny</div>
+      <div><strong>R</strong> – kurs przez Radzymin</div>
+      <div><strong>Galeria / Park</strong> – przystanki pośrednie (odpowiednio +2 min oraz +4 min względem przystanku Sezam)</div>
+    </div>
+
+    <div class="disclaimer">
+      !! NIE PONOSIMY ODPOWIEDZIALNOŚCI ZA NIEZGODNOŚCI W KURSOWANIU AUTOBUSÓW !!
+    </div>
+  </div>
+
+  <script>
+    function addMinutesToTimeStr(timeStr, minsToAdd) {
+      const match = timeStr.match(/^(\d{1,2}):(\d{2})([A-Za-z]*)$/);
+      if (!match) return timeStr;
+      let h = parseInt(match[1], 10);
+      let m = parseInt(match[2], 10) + minsToAdd;
+      const suffix = match[3] || "";
+      while (m >= 60) {
+        m -= 60;
+        h = (h + 1) % 24;
+      }
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}${suffix}`;
+    }
+
+    function parseEntries(rawList) {
+      return rawList.map(item => {
+        if (typeof item === "string") {
+          const match = item.trim().match(/^(\d{1,2}):(\d{2})([A-Za-z]*)$/);
+          if (match) {
+            return {
+              time: `${String(parseInt(match[1], 10)).padStart(2, "0")}:${match[2]}`,
+              code: match[3] || "",
+              note: ""
+            };
+          }
+          return { time: item, code: "", note: "" };
+        }
+        return item;
+      });
+    }
+
+    function shiftEntries(entries, mins) {
+      return entries.map(e => {
+        const shifted = addMinutesToTimeStr(`${e.time}${e.code}`, mins);
+        const match = shifted.match(/^(\d{2}:\d{2})([A-Za-z]*)$/);
+        return {
+          time: match ? match[1] : shifted,
+          code: match ? match[2] : e.code,
+          note: e.note || ""
+        };
+      });
+    }
+
+    function sortEntries(entries) {
+      return [...entries].sort((a, b) => {
+        const [ah, am] = a.time.split(":").map(Number);
+        const [bh, bm] = b.time.split(":").map(Number);
+        return (ah * 60 + am) - (bh * 60 + bm);
+      });
+    }
+
+    const HOLIDAY_DATES = [
+      { id: "dec26", label: "26 grudnia", shortLabel: "26 GRUDNIA 2026R", year: 2026, month: 12, day: 26 },
+      { id: "dec27", label: "27 grudnia", shortLabel: "27 GRUDNIA 2026R", year: 2026, month: 12, day: 27 },
+      { id: "dec31", label: "31 grudnia", shortLabel: "31 GRUDNIA 2026R", year: 2026, month: 12, day: 31 },
+      { id: "jan01", label: "1 stycznia 2027", shortLabel: "1 STYCZNIA 2027R", year: 2027, month: 1, day: 1 }
+    ];
+
+    function getActiveHolidays() {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return HOLIDAY_DATES.filter(h => {
+        const holidayDayStart = new Date(h.year, h.month - 1, h.day).getTime();
+        return holidayDayStart >= todayStart;
+      });
+    }
+
+    const weekdaySezam = parseEntries([
+      "4:40", "4:55", "5:00", "5:15", "5:25", "5:32P", "5:37", "5:42", "5:47",
+      "5:52P", "6:02", "6:12", "6:32", "6:38", "6:52", "7:22", "7:37", "7:57",
+      "8:22", "8:42", "9:32", "10:07", "10:27", "10:37", "10:47", "11:07",
+      "11:37", "12:22", "12:37R", "13:02", "13:42R", "13:52R", "14:22", "14:50",
+      "15:07", "15:37", "15:52", "16:07", "16:37", "16:52", "17:07", "18:07",
+      "19:02", "19:47R"
+    ]);
+
+    const saturdaySezam = parseEntries([
+      "4:27", "4:57", "5:00", "5:15", "5:37", "6:02", "6:32", "7:07", "7:37",
+      "8:22", "8:42", "9:32", "10:07", "11:37", "12:22", "12:37R", "13:02",
+      "13:52R", "14:22", "15:42", "16:37", "17:17", "18:07", "19:02", "19:47R"
+    ]);
+
+    const sundaySezam = parseEntries([
+      "4:57", "5:00", "5:37", "6:32", "7:37", "8:42", "10:07", "11:52", "13:02",
+      "14:22", "15:42", "16:37", "17:17", "18:07", "19:02"
+    ]);
+
+    const dec26Pks = parseEntries(["5:35", "10:05", "14:20", "15:40", "19:00"]);
+    const dec26Sezam = sortEntries([
+      { time: "04:56", code: "", note: "Kurs rozpoczyna bieg z przyst. Sezam" },
+      ...shiftEntries(dec26Pks, 2)
+    ]);
+
+    const dec27Pks = parseEntries([
+      "4:55", "5:35", "6:30", "7:35", "8:40", "10:05", "11:50", "13:00",
+      "14:20", "15:40", "16:35", "17:15", "18:05", "19:00"
+    ]);
+    const dec27Sezam = sortEntries([
+      { time: "04:56", code: "", note: "Kurs rozpoczyna bieg z przyst. Sezam" },
+      ...shiftEntries(dec27Pks, 2)
+    ]);
+
+    const dec31Polonez = [
+      { time: "04:20", code: "", note: "Nie zajeżdża na Dw. PKS i przyst. Sezam" }
+    ];
+    const dec31Pks = parseEntries([
+      "4:35", "5:23", "5:30", "5:35", "5:40", "5:50", "6:10", "6:30", "7:35",
+      "8:20", "8:40", "9:30", "10:05", "10:20", "12:20", "12:35", "13:00",
+      "13:40", "14:20", "15:05", "15:40", "16:35"
+    ]);
+    const dec31Sezam = sortEntries([
+      { time: "04:55", code: "", note: "Kurs z przyst. Sezam" },
+      { time: "04:56", code: "", note: "Kurs z przyst. Sezam" },
+      ...shiftEntries(dec31Pks, 2)
+    ]);
+    const dec31Galeria = sortEntries([
+      { time: "04:27", code: "", note: "Kurs z os. Polonez (04:20), pomija Dw. PKS i Sezam" },
+      ...shiftEntries(dec31Sezam, 2)
+    ]);
+    const dec31Park = sortEntries([
+      { time: "04:29", code: "", note: "Kurs z os. Polonez (04:20), pomija Dw. PKS i Sezam" },
+      ...shiftEntries(dec31Sezam, 4)
+    ]);
+
+    const jan01Pks = parseEntries(["15:40", "16:35"]);
+    const jan01Sezam = sortEntries([
+      { time: "04:56", code: "", note: "Kurs rozpoczyna bieg z przyst. Sezam" },
+      ...shiftEntries(jan01Pks, 2)
+    ]);
+
+    const SCHEDULE_DATA = {
+      wysz_waw: {
+        weekday: {
+          "os. Polonez": [
+            { time: "04:20", code: "", note: "NIE jedzie na Dw. PKS i przystanek SEZAM" },
+            ...parseEntries([
+              "4:48", "5:15", "5:21", "5:26", "5:30", "5:35", "5:40", "5:41",
+              "5:51", "6:10", "6:30", "6:55", "7:10", "13:25R", "13:30", "16:40", "19:30R"
+            ])
+          ],
+          "Dw. PKS": parseEntries([
+            "4:38", "5:23", "5:30P", "5:35", "5:40", "5:45", "5:50P", "6:00",
+            "6:10", "6:30", "6:36", "6:50", "7:20", "7:35", "7:55", "8:20",
+            "8:40", "9:30", "10:05", "10:25", "10:45", "11:05", "11:35", "12:20",
+            "12:35R", "13:00", "13:40R", "13:50R", "14:20", "14:50", "15:05",
+            "15:35", "15:50", "16:05", "16:35", "16:50", "17:05", "18:05", "19:00", "19:45R"
+          ]),
+          "Sezam": weekdaySezam,
+          "Galeria": shiftEntries(weekdaySezam, 2),
+          "Park": shiftEntries(weekdaySezam, 4)
+        },
+        saturday: {
+          "Dw. PKS": parseEntries([
+            "4:25", "4:55", "5:35", "6:00", "6:30", "7:05", "7:35", "8:20",
+            "8:40", "9:30", "10:05", "11:35", "12:20", "12:35R", "13:00",
+            "13:50R", "14:20", "15:40", "16:35", "17:15", "18:05", "19:00", "19:45R"
+          ]),
+          "Sezam": saturdaySezam,
+          "Galeria": shiftEntries(saturdaySezam, 2),
+          "Park": shiftEntries(saturdaySezam, 4)
+        },
+        sunday: {
+          "Dw. PKS": parseEntries([
+            "4:55", "5:35", "6:30", "7:35", "8:40", "10:05", "11:50", "13:00",
+            "14:20", "15:40", "16:35", "17:15", "18:05", "19:00"
+          ]),
+          "Sezam": sundaySezam,
+          "Galeria": shiftEntries(sundaySezam, 2),
+          "Park": shiftEntries(sundaySezam, 4)
+        },
+        holiday: {
+          dec26: {
+            "Dw. PKS": dec26Pks,
+            "Sezam": dec26Sezam,
+            "Galeria": shiftEntries(dec26Sezam, 2),
+            "Park": shiftEntries(dec26Sezam, 4)
+          },
+          dec27: {
+            "Dw. PKS": dec27Pks,
+            "Sezam": dec27Sezam,
+            "Galeria": shiftEntries(dec27Sezam, 2),
+            "Park": shiftEntries(dec27Sezam, 4)
+          },
+          dec31: {
+            "os. Polonez": dec31Polonez,
+            "Dw. PKS": dec31Pks,
+            "Sezam": dec31Sezam,
+            "Galeria": dec31Galeria,
+            "Park": dec31Park
+          },
+          jan01: {
+            "Dw. PKS": jan01Pks,
+            "Sezam": jan01Sezam,
+            "Galeria": shiftEntries(jan01Sezam, 2),
+            "Park": shiftEntries(jan01Sezam, 4)
+          }
+        }
+      },
+      waw_wysz: {
+        weekday: {
+          "Dw. Wileński": parseEntries([
+            "6:20", "6:45", "7:20", "7:30R", "7:45", "8:10", "8:30", "8:45",
+            "9:20", "9:45", "10:20", "11:20", "11:45", "12:20", "12:50", "13:00R",
+            "13:35", "13:45", "14:00", "14:20", "14:30", "14:40", "14:50", "15:10O",
+            "15:20", "15:30", "15:40", "15:50", "16:00", "16:30", "16:40", "16:50",
+            "17:00", "17:10", "17:20", "17:45", "18:15", "18:30", "18:45O", "19:00",
+            "19:15", "19:30", "20:00", "21:00", "21:35R"
+          ]),
+          "Warszawa - Os. Polonez": parseEntries([
+            "6:20", "6:45", "7:30", "8:10", "13:00", "13:45", "14:30", "15:20",
+            "15:30", "16:00", "16:40", "17:10", "17:45", "18:15", "18:30", "18:45",
+            "19:00", "19:15", "21:00", "21:35"
+          ])
+        },
+        saturday: {
+          "Dw. Wileński": parseEntries([
+            "6:45", "6:52", "7:05", "7:20", "8:10", "8:30", "9:25", "10:20",
+            "11:15", "11:45", "12:50", "13:30", "13:35", "13:50", "14:20", "14:30",
+            "14:40", "15:30", "16:30", "17:30", "18:30", "18:45", "19:30", "20:00",
+            "21:00", "21:40R"
+          ])
+        },
+        sunday: {
+          "Dw. Wileński": parseEntries([
+            "7:05", "7:20", "8:10", "8:30", "10:20", "11:45", "12:50", "13:50",
+            "14:30", "17:10", "18:30", "18:45", "19:30", "20:00", "21:00"
+          ])
+        },
+        holiday: {
+          dec26: {
+            "Dw. Wileński": parseEntries(["7:20", "8:10", "12:50", "17:10", "18:30", "21:00"])
+          },
+          dec27: {
+            "Dw. Wileński": parseEntries([
+              "7:05", "7:20", "8:10", "8:30", "10:20", "11:45", "12:50", "13:50",
+              "14:30", "17:10", "18:30", "18:45", "19:30", "20:00", "21:00"
+            ])
+          },
+          dec31: {
+            "Dw. Wileński": parseEntries([
+              "6:45", "7:20", "7:30R", "7:45", "8:10", "8:30", "11:20", "11:45",
+              "12:20", "12:50", "13:00", "13:35", "14:20", "14:30", "14:40", "14:50",
+              "15:10", "15:20", "16:00", "16:30", "16:40", "17:00", "17:10", "18:30", "18:45"
+            ])
+          },
+          jan01: {
+            "Dw. Wileński": parseEntries(["7:20", "18:30", "18:45"])
+          }
+        }
+      }
+    };
+
+    const STOP_ORDER = ["os. Polonez", "Dw. PKS", "Sezam", "Galeria", "Park", "Dw. Wileński", "Warszawa - Os. Polonez"];
+
+    const DAY_LABELS = {
+      weekday: "Dni powszednie",
+      saturday: "Sobota",
+      sunday: "Niedziela"
+    };
+
+    let state = {
+      dir: "wysz_waw",
+      day: "weekday",
+      hdate: "dec26",
+      stop: "Dw. PKS",
+      showPast: false
+    };
+
+    function getRegularDayForNow(now) {
+      const dow = now.getDay();
+      if (dow === 6) return "saturday";
+      if (dow === 0) return "sunday";
+      return "weekday";
+    }
+
+    function initDayFromSystem() {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const year = now.getFullYear();
+
+      const activeHolidays = getActiveHolidays();
+      const todayHoliday = activeHolidays.find(h => h.year === year && h.month === month && h.day === date);
+
+      if (todayHoliday) {
+        state.day = "holiday";
+        state.hdate = todayHoliday.id;
+      } else {
+        state.day = getRegularDayForNow(now);
+        if (activeHolidays.length > 0) {
+          state.hdate = activeHolidays[0].id;
+        }
+      }
+    }
+
+    function syncHolidayAvailability() {
+      const activeHolidays = getActiveHolidays();
+      const holidayTabBtn = document.getElementById("holidayTabBtn");
+      const holidayDateGroup = document.getElementById("holidayDateGroup");
+
+      // Zakładka "Święta" pozostaje zawsze widoczna
+      holidayTabBtn.style.display = "inline-block";
+
+      if (activeHolidays.length === 0) {
+        // Gdy wszystkie daty świąteczne minęły, czyścimy przyciski dat i odjazdy
+        state.hdate = "";
+        holidayDateGroup.innerHTML = "";
+        return;
+      }
+
+      if (!activeHolidays.some(h => h.id === state.hdate)) {
+        state.hdate = activeHolidays[0].id;
+      }
+
+      holidayDateGroup.innerHTML = "";
+      activeHolidays.forEach(h => {
+        const btn = document.createElement("button");
+        btn.className = "pill-btn" + (state.hdate === h.id ? " active" : "");
+        btn.dataset.hdate = h.id;
+        btn.textContent = h.label;
+        btn.addEventListener("click", () => {
+          state.hdate = h.id;
+          state.showPast = false;
+          renderAll();
+        });
+        holidayDateGroup.appendChild(btn);
+      });
+
+      const titleEl = document.getElementById("holidayBannerTitle");
+      if (titleEl) {
+        const labelsList = activeHolidays.map(h => h.shortLabel).join(", ");
+        titleEl.textContent = `ROZKŁAD KURSÓW AUTOBUSÓW NA DNI: ${labelsList}`;
+      }
+    }
+
+    function getCurrentStopsMap() {
+      if (state.day === "holiday") {
+        if (!state.hdate) return {};
+        return SCHEDULE_DATA[state.dir].holiday[state.hdate] || {};
+      }
+      return SCHEDULE_DATA[state.dir][state.day] || {};
+    }
+
+    function getViewTimeContext(now) {
+      if (state.day === "holiday") {
+        const hObj = HOLIDAY_DATES.find(h => h.id === state.hdate);
+        if (!hObj) return { mode: "empty_holiday", diffDays: 0, label: "Święta" };
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const targetStart = new Date(hObj.year, hObj.month - 1, hObj.day).getTime();
+        const diffDays = Math.round((targetStart - todayStart) / (24 * 60 * 60 * 1000));
+        if (diffDays > 0) {
+          return { mode: "future_holiday", diffDays, label: hObj.label };
+        }
+        return { mode: "today", diffDays: 0, label: hObj.label };
+      }
+
+      const todayRegularDay = getRegularDayForNow(now);
+      if (state.day !== todayRegularDay) {
+        const dow = now.getDay();
+        let diffDays = 1;
+        if (state.day === "saturday") {
+          diffDays = (6 - dow + 7) % 7 || 7;
+        } else if (state.day === "sunday") {
+          diffDays = (0 - dow + 7) % 7 || 7;
+        } else if (state.day === "weekday") {
+          if (dow === 6) diffDays = 2;
+          else if (dow === 0) diffDays = 1;
+          else diffDays = 1;
+        }
+        return {
+          mode: "other_regular_day",
+          diffDays,
+          label: DAY_LABELS[state.day]
+        };
+      }
+
+      return { mode: "today", diffDays: 0, label: DAY_LABELS[state.day] };
+    }
+
+    function formatCountdown(diffMins) {
+      if (diffMins === 0) return "odjeżdża teraz";
+      if (diffMins < 60) return `za ${diffMins} min`;
+      const days = Math.floor(diffMins / (24 * 60));
+      const remAfterDays = diffMins % (24 * 60);
+      const h = Math.floor(remAfterDays / 60);
+      const m = remAfterDays % 60;
+      if (days > 0) {
+        if (h === 0 && m === 0) return `za ${days} dn.`;
+        if (m === 0) return `za ${days} dn. ${h} godz.`;
+        return `za ${days} dn. ${h} godz. ${m} min`;
+      }
+      if (m === 0) return `za ${h} godz.`;
+      return `za ${h} godz. ${m} min`;
+    }
+
+    function renderStops() {
+      const stopsMap = getCurrentStopsMap();
+      const availableStops = STOP_ORDER.filter(s => Object.prototype.hasOwnProperty.call(stopsMap, s));
+
+      const stopGroup = document.getElementById("stopGroup");
+      stopGroup.innerHTML = "";
+
+      if (availableStops.length === 0) {
+        state.stop = "";
+        stopGroup.style.display = "none";
+        return;
+      }
+
+      stopGroup.style.display = "flex";
+
+      if (!availableStops.includes(state.stop)) {
+        state.stop = availableStops.includes("Dw. PKS")
+          ? "Dw. PKS"
+          : (availableStops[0] || "");
+      }
+
+      availableStops.forEach(stopName => {
+        const btn = document.createElement("button");
+        btn.className = "pill-btn" + (state.stop === stopName ? " active" : "");
+        btn.textContent = stopName;
+        btn.onclick = () => {
+          state.stop = stopName;
+          renderAll();
+        };
+        stopGroup.appendChild(btn);
+      });
+    }
+
+    function renderBanners() {
+      const activeHolidays = getActiveHolidays();
+      const holidayDateGroup = document.getElementById("holidayDateGroup");
+      const holidayBanner = document.getElementById("holidayBanner");
+      const holidayBannerTitle = document.getElementById("holidayBannerTitle");
+      const holidayBannerSub = document.getElementById("holidayBannerSub");
+      const wishesBox = document.getElementById("wishesBox");
+      const infoBanner = document.getElementById("infoBanner");
+
+      const isHolidayTab = state.day === "holiday";
+      const hasHolidays = activeHolidays.length > 0;
+
+      holidayDateGroup.style.display = (isHolidayTab && hasHolidays) ? "flex" : "none";
+      holidayBanner.style.display = isHolidayTab ? "block" : "none";
+      wishesBox.style.display = (isHolidayTab && hasHolidays) ? "block" : "none";
+
+      if (isHolidayTab && !hasHolidays) {
+        holidayBannerTitle.textContent = "BRAK AKTUALNEGO ROZKŁADU ŚWIĄTECZNEGO";
+        holidayBannerSub.textContent = "Wszystkie zaplanowane dni świąteczne już minęły. Obecnie obowiązuje standardowy rozkład jazdy.";
+      } else if (isHolidayTab && hasHolidays) {
+        holidayBannerSub.textContent = "Wybierz konkretną datę powyżej, aby sprawdzić kursy świąteczno-noworoczne.";
+      }
+
+      let infoMessages = [];
+      if (state.dir === "wysz_waw" && state.day === "weekday") {
+        infoMessages.push("<strong>Informacja:</strong> Większość kursów do godziny <strong>9:30</strong> jedzie do <strong>Pl. Bankowego</strong>.");
+      }
+      if (state.dir === "wysz_waw" && state.stop === "Galeria") {
+        infoMessages.push("Godziny dla przystanku <strong>Galeria</strong> wyliczono jako +2 min względem przystanku Sezam.");
+      }
+      if (state.dir === "wysz_waw" && state.stop === "Park") {
+        infoMessages.push("Godziny dla przystanku <strong>Park</strong> wyliczono jako +4 min względem przystanku Sezam.");
+      }
+      if (isHolidayTab && hasHolidays && state.hdate === "dec31" && state.dir === "wysz_waw") {
+        if (state.stop === "Dw. PKS" || state.stop === "Sezam") {
+          infoMessages.push("<strong>Uwaga (31 grudnia):</strong> Poranny kurs o <strong>04:20</strong> rusza wyłącznie z przystanku <strong>os. Polonez</strong> (przez Galerię 04:27 i Park 04:29) i <strong>nie zajeżdża</strong> na Dw. PKS ani przystanek Sezam.");
+        } else if (state.stop === "os. Polonez") {
+          infoMessages.push("<strong>Informacja (31 grudnia):</strong> Kurs o <strong>04:20</strong> jedzie przez Galerię (04:27) i Park (04:29) z pominięciem Dw. PKS oraz przystanku Sezam.");
+        }
+      }
+
+      if (infoMessages.length > 0) {
+        infoBanner.innerHTML = infoMessages.join("<br>");
+        infoBanner.style.display = "block";
+      } else {
+        infoBanner.style.display = "none";
+      }
+    }
+
+    function renderSchedule() {
+      const now = new Date();
+      const nowTotalMins = now.getHours() * 60 + now.getMinutes();
+
+      const stopsMap = getCurrentStopsMap();
+      const entries = state.stop ? (stopsMap[state.stop] || []) : [];
+      const ctx = getViewTimeContext(now);
+
+      const nextLabel = document.getElementById("nextLabel");
+      const nextTime = document.getElementById("nextTime");
+      const nextCountdown = document.getElementById("nextCountdown");
+      const nextNote = document.getElementById("nextNote");
+      const togglePastBtn = document.getElementById("togglePastBtn");
+      const listTitle = document.getElementById("listTitle");
+      const grid = document.getElementById("departuresGrid");
+
+      if (ctx.mode === "empty_holiday") {
+        nextLabel.textContent = "ROZKŁAD ŚWIĄTECZNY";
+        nextTime.textContent = "--:--";
+        nextCountdown.textContent = "Brak zaplanowanych kursów świątecznych.";
+        nextNote.style.display = "none";
+        togglePastBtn.style.display = "none";
+        listTitle.textContent = "Odjazdy świąteczne (0)";
+        grid.innerHTML = "";
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Brak kursów w zakładce Święta. Wybierz Dni powszednie, Sobotę lub Niedzielę.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      const isToday = ctx.mode === "today";
+      let nextIndex = -1;
+      let allTodayPassed = false;
+
+      if (!isToday) {
+        nextIndex = entries.length > 0 ? 0 : -1;
+      } else {
+        for (let i = 0; i < entries.length; i++) {
+          const [h, m] = entries[i].time.split(":").map(Number);
+          const entryMins = h * 60 + m;
+          if (entryMins >= nowTotalMins) {
+            nextIndex = i;
+            break;
+          }
+        }
+        if (entries.length > 0 && nextIndex === -1) {
+          allTodayPassed = true;
+        }
+      }
+
+      if (ctx.mode === "future_holiday") {
+        nextLabel.textContent = `PIERWSZY ODJAZD (${ctx.label.toUpperCase()}) • ${state.stop.toUpperCase()}`;
+      } else if (ctx.mode === "other_regular_day") {
+        nextLabel.textContent = `PIERWSZY ODJAZD (${ctx.label.toUpperCase()}) • ${state.stop.toUpperCase()}`;
+      } else {
+        nextLabel.textContent = `NAJBLIŻSZY ODJAZD • ${state.stop.toUpperCase()}`;
+      }
+
+      if (entries.length === 0) {
+        nextTime.textContent = "Brak kursów";
+        nextCountdown.textContent = "Brak zaplanowanych odjazdów z tego przystanku.";
+        nextNote.style.display = "none";
+      } else if (!isToday) {
+        const firstEntry = entries[0];
+        const [fh, fm] = firstEntry.time.split(":").map(Number);
+        const diffFutureMins = (ctx.diffDays * 24 * 60) + (fh * 60 + fm) - nowTotalMins;
+        const dayPrefix = ctx.diffDays === 1
+          ? `jutro (${ctx.label})`
+          : ctx.label;
+        nextTime.textContent = firstEntry.time + (firstEntry.code ? ` ${firstEntry.code}` : "");
+        nextCountdown.textContent = `${dayPrefix} • ${formatCountdown(diffFutureMins)}`;
+        if (firstEntry.note) {
+          nextNote.textContent = firstEntry.note;
+          nextNote.style.display = "block";
+        } else {
+          nextNote.style.display = "none";
+        }
+      } else if (nextIndex !== -1) {
+        const nextEntry = entries[nextIndex];
+        const [nh, nm] = nextEntry.time.split(":").map(Number);
+        const diff = (nh * 60 + nm) - nowTotalMins;
+        nextTime.textContent = nextEntry.time + (nextEntry.code ? ` ${nextEntry.code}` : "");
+        nextCountdown.textContent = formatCountdown(diff);
+        if (nextEntry.note) {
+          nextNote.textContent = nextEntry.note;
+          nextNote.style.display = "block";
+        } else {
+          nextNote.style.display = "none";
+        }
+      } else {
+        const firstEntry = entries[0];
+        const [fh, fm] = firstEntry.time.split(":").map(Number);
+        const diffTomorrow = (24 * 60 - nowTotalMins) + (fh * 60 + fm);
+        nextTime.textContent = firstEntry.time + (firstEntry.code ? ` ${firstEntry.code}` : "");
+        nextCountdown.textContent = `Kolejny kurs: ${formatCountdown(diffTomorrow)} (jutro)`;
+        if (firstEntry.note) {
+          nextNote.textContent = firstEntry.note;
+          nextNote.style.display = "block";
+        } else {
+          nextNote.style.display = "none";
+        }
+      }
+
+      const pastCount = (isToday && !allTodayPassed) ? nextIndex : 0;
+      if (pastCount > 0 && entries.length > 0) {
+        togglePastBtn.style.display = "inline-block";
+        togglePastBtn.textContent = state.showPast
+          ? `Ukryj wcześniejsze (${pastCount})`
+          : `Pokaż wcześniejsze (${pastCount})`;
+      } else {
+        togglePastBtn.style.display = "none";
+      }
+
+      listTitle.textContent = `Odjazdy: ${state.stop} (${entries.length})`;
+      grid.innerHTML = "";
+
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Brak kursów dla wybranego przystanku w tym dniu.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      entries.forEach((entry, idx) => {
+        const isPast = isToday && !allTodayPassed && idx < nextIndex;
+        if (isPast && !state.showPast) return;
+
+        const isNext = allTodayPassed ? (idx === 0) : (idx === nextIndex);
+        const [eh, em] = entry.time.split(":").map(Number);
+        const entryMins = eh * 60 + em;
+
+        const card = document.createElement("div");
+        card.className = "dep-card" + (isPast ? " past" : "") + (isNext ? " is-next" : "");
+
+        const top = document.createElement("div");
+        top.className = "dep-top";
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "dep-time";
+        timeEl.textContent = entry.time;
+        top.appendChild(timeEl);
+
+        if (entry.code) {
+          const badge = document.createElement("span");
+          badge.className = "dep-badge";
+          badge.textContent = entry.code;
+          top.appendChild(badge);
+        }
+
+        card.appendChild(top);
+
+        const sub = document.createElement("div");
+        sub.className = "dep-sub";
+
+        if (isPast) {
+          sub.textContent = "odjechał";
+        } else if (allTodayPassed) {
+          const diffTomorrow = (24 * 60 - nowTotalMins) + entryMins;
+          sub.textContent = `jutro (${formatCountdown(diffTomorrow)})`;
+        } else if (ctx.mode === "future_holiday") {
+          const diffFutureMins = (ctx.diffDays * 24 * 60) + entryMins - nowTotalMins;
+          const dayShort = ctx.diffDays === 1 ? "jutro" : ctx.label;
+          sub.textContent = `${dayShort} (${formatCountdown(diffFutureMins)})`;
+        } else if (ctx.mode === "other_regular_day") {
+          sub.textContent = ctx.label;
+        } else {
+          sub.textContent = formatCountdown(entryMins - nowTotalMins);
+        }
+
+        card.appendChild(sub);
+
+        if (entry.note) {
+          const noteEl = document.createElement("div");
+          noteEl.className = "dep-note";
+          noteEl.textContent = entry.note;
+          card.appendChild(noteEl);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const days = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
+      const dayName = days[now.getDay()];
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      document.getElementById("liveClock").textContent = `${dayName}, ${hh}:${mm}:${ss}`;
+    }
+
+    function syncActiveButtons() {
+      document.querySelectorAll("#directionGroup .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.dir === state.dir);
+      });
+      document.querySelectorAll("#dayGroup .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.day === state.day);
+      });
+      document.querySelectorAll("#holidayDateGroup .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.hdate === state.hdate);
+      });
+    }
+
+    function renderAll() {
+      syncHolidayAvailability();
+      syncActiveButtons();
+      renderStops();
+      renderBanners();
+      renderSchedule();
+    }
+
+    document.querySelectorAll("#directionGroup .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.dir = btn.dataset.dir;
+        state.showPast = false;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#dayGroup .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.day = btn.dataset.day;
+        state.showPast = false;
+        renderAll();
+      });
+    });
+
+    document.getElementById("togglePastBtn").addEventListener("click", () => {
+      state.showPast = !state.showPast;
+      renderSchedule();
+    });
+
+    initDayFromSystem();
+    updateClock();
+    renderAll();
+
+    let lastCheckedDateStr = new Date().toDateString();
+
+    setInterval(() => {
+      const now = new Date();
+      updateClock();
+      const currentDateStr = now.toDateString();
+      if (currentDateStr !== lastCheckedDateStr) {
+        lastCheckedDateStr = currentDateStr;
+        initDayFromSystem();
+        renderAll();
+      } else if (now.getSeconds() === 0) {
+        renderSchedule();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
